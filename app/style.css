@@ -112,6 +112,12 @@ button.ghost {
   font-size: 22px;
   letter-spacing: -1px;
 }
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  border-radius: 8px;
+}
 .mark {
   width: 33px;
   height: 33px;

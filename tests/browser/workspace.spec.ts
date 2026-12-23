@@ -119,3 +119,14 @@ test("date repair reports reduced and unresolved conflicts", async ({
     );
   }
 });
+
+test("sidebar logo returns to the dashboard", async ({ page }) => {
+  await page.goto("/#Settings");
+  await expect(
+    page.getByRole("heading", { name: "Settings", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "RosterWise home" }).press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Workforce overview" }),
+  ).toBeVisible();
+});
