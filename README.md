@@ -4,6 +4,12 @@ A monthly scheduling workspace for D2C operations, built for the Datastraw Techn
 
 ## Run locally
 
+## Live demo
+
+[Open RosterWise](https://roster-wise.vercel.app/)
+
+No login required. To try a staffing disruption, go to **Settings → Load demo scenario → No eligible backup**. In **Conflict Center**, click **Explain** to see why a shift is uncovered, then try **Repair date**. The app blocks publishing while critical conflicts remain.
+
 Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`. Open http://localhost:3000. For a production build, run `npm run build` and `npm start`. The demo needs no environment variables. Team mode uses a Supabase project. See [deployment](DEPLOYMENT.md) and the [five-minute walkthrough](DEMO_GUIDE.md).
 
 ## Assessment questions
