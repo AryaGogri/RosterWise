@@ -89,3 +89,33 @@ test("generation saves a revision and opens the roster", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator("footer")).toContainText("Version 2");
 });
+
+test("date repair reports reduced and unresolved conflicts", async ({
+  page,
+}) => {
+  for (const [scenario, remaining] of [
+    ["1", false],
+    ["7", true],
+  ] as const) {
+    await page.goto("/#Settings");
+    await page.getByText("Load demo scenario", { exact: true }).click();
+    await page
+      .getByLabel("Replace current draft with scenario")
+      .selectOption(scenario);
+    await page
+      .getByRole("button", { name: "Load scenario", exact: true })
+      .click();
+    await page.locator('nav button[title="Conflict Center"]').click();
+    await page
+      .getByRole("button", { name: "Repair date", exact: true })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Repaired" }),
+    ).toContainText(
+      remaining
+        ? "Review the remaining conflicts"
+        : "Critical conflicts: 4 → 2",
+    );
+  }
+});
