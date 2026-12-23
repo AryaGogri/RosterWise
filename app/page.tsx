@@ -141,6 +141,7 @@ export default function Home() {
     [dark, T] = useState(false),
     [toast, N] = useState(""),
     [modal, M] = useState(""),
+    [actionError, setActionError] = useState(""),
     [strategy, G] = useState<Strategy>("Coverage first"),
     [scenario, H] = useState(0),
     [actor, A] = useState<Actor>({
@@ -212,6 +213,7 @@ export default function Home() {
   async function run(c: Command) {
     if (!s || lock.current) return false;
     lock.current = true;
+    setActionError("");
     W(true);
     try {
       let next: State;
@@ -238,7 +240,9 @@ export default function Home() {
       M("");
       return true;
     } catch (e) {
-      N(e instanceof Error ? e.message : "Action failed");
+      const message = e instanceof Error ? e.message : "Action failed";
+      setActionError(message);
+      N(message);
       return false;
     } finally {
       W(false);
@@ -401,7 +405,13 @@ export default function Home() {
                 />
               </label>
               {!restricted && (
-                <Button variant="default" onClick={() => M("generate")}>
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    setActionError("");
+                    M("generate");
+                  }}
+                >
                   <Plus size={16} />
                   Generate roster
                 </Button>
@@ -572,20 +582,27 @@ export default function Home() {
               </select>
             </label>
           )}
+          {actionError && <p role="alert">{actionError}</p>}
           <div className="actions">
             <button onClick={() => M("")}>Cancel</button>
             <Button
               variant="default"
               disabled={busy}
-              onClick={() =>
-                run(
-                  modal === "generate"
+              onClick={async () => {
+                const generated = modal === "generate";
+                const saved = await run(
+                  generated
                     ? { type: "generate", strategy }
                     : { type: "scenario", index: scenario },
-                )
-              }
+                );
+                if (saved && generated) go("Monthly Roster");
+              }}
             >
-              {modal === "generate" ? "Generate" : "Load scenario"}
+              {busy
+                ? "Saving…"
+                : modal === "generate"
+                  ? "Generate"
+                  : "Load scenario"}
             </Button>
           </div>
         </Dialog>
