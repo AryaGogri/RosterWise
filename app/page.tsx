@@ -286,10 +286,27 @@ export default function Home() {
     >
       <aside>
         <div className="brand">
-          <span className="mark">
-            <Layers3 size={24} />
-          </span>
-          <strong>RosterWise</strong>
+          <a
+            className="brand-link"
+            href="#Dashboard"
+            aria-label="RosterWise home"
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
+              go("Dashboard");
+            }}
+          >
+            <span className="mark">
+              <Layers3 size={24} />
+            </span>
+            <strong>RosterWise</strong>
+          </a>
           <button
             className="bare onmobile"
             aria-label="Close navigation"

@@ -17,7 +17,16 @@ type Props = {
 export function Operations({ s, page, v, run, actor, token }: Props) {
   const [date, D] = useState(""),
     [severity, S] = useState("Critical"),
-    [message, M] = useState("");
+    [message, M] = useState(""),
+    [repairing, setRepairing] = useState(false),
+    [repair, setRepair] = useState<{
+      date: string;
+      before: number;
+      revision: number;
+    } | null>(null);
+  const criticalOn = (day: string) =>
+    v.conflicts.filter((c) => c.slot.date === day && c.severity === "Critical")
+      .length;
   const d = s.data,
     brand = (id: string) => d.brands.find((x) => x.id === id)?.name,
     process = (id: string) => d.processes.find((x) => x.id === id)?.name,
@@ -223,6 +232,15 @@ export function Operations({ s, page, v, run, actor, token }: Props) {
           )}
         </div>
       </div>
+      {!matrix && repair && repair.revision === s.revision && (
+        <p role="status">
+          Repaired {repair.date}. Critical conflicts: {repair.before} →{" "}
+          {criticalOn(repair.date)}.
+          {criticalOn(repair.date)
+            ? " Review the remaining conflicts below."
+            : " No critical conflicts remain on this date."}
+        </p>
+      )}
       <div className="scroll gridwrap">
         <table>
           <thead>
@@ -317,15 +335,32 @@ export function Operations({ s, page, v, run, actor, token }: Props) {
                           Explain
                         </button>{" "}
                         <button
-                          onClick={() =>
-                            run({
-                              type: "generate",
-                              strategy: "Minimum change",
-                              dates: [c.slot.date],
-                            })
-                          }
+                          disabled={repairing}
+                          onClick={async () => {
+                            const day = c.slot.date;
+                            setRepairing(true);
+                            try {
+                              if (
+                                await run({
+                                  type: "generate",
+                                  strategy: "Minimum change",
+                                  dates: [day],
+                                })
+                              ) {
+                                D(day);
+                                S("Critical");
+                                setRepair({
+                                  date: day,
+                                  before: criticalOn(day),
+                                  revision: s.revision + 1,
+                                });
+                              }
+                            } finally {
+                              setRepairing(false);
+                            }
+                          }}
                         >
-                          Repair date
+                          {repairing ? "Repairing…" : "Repair date"}
                         </button>
                       </td>
                     </tr>
