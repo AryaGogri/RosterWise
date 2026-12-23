@@ -77,3 +77,15 @@ test("unauthenticated clients cannot read or mutate team state", async ({
   });
   expect(write.ok()).toBe(false);
 });
+
+test("generation saves a revision and opens the roster", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Generate roster", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Generate", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Monthly Roster", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText("Version 2");
+});
